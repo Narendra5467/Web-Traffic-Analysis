@@ -1,0 +1,30 @@
+-- Core business KPIs
+Total Sessions = DISTINCTCOUNT(Sessions[session_id])
+Total Pageviews = SUM(Sessions[num_pageviews])
+Conversions = CALCULATE(DISTINCTCOUNT(Sessions[session_id]), Sessions[converted] = TRUE())
+Conversion Rate = DIVIDE([Conversions], [Total Sessions], 0)
+Bounce Rate = DIVIDE(
+    CALCULATE(DISTINCTCOUNT(Sessions[session_id]), Sessions[bounced] = TRUE()),
+    [Total Sessions], 0
+)
+Avg Session Duration = AVERAGE(Sessions[session_duration_sec])
+Avg Pages per Session = DIVIDE([Total Pageviews], [Total Sessions], 0)
+
+-- Funnel
+Visited Site = [Total Sessions]
+Viewed Product Listing =
+CALCULATE([Total Sessions], Sessions[max_funnel_stage] >= 1)
+Viewed Product Detail =
+CALCULATE([Total Sessions], Sessions[max_funnel_stage] >= 2)
+Added to Cart =
+CALCULATE([Total Sessions], Sessions[max_funnel_stage] >= 3)
+Began Checkout =
+CALCULATE([Total Sessions], Sessions[max_funnel_stage] >= 4)
+Completed Purchase =
+CALCULATE([Total Sessions], Sessions[max_funnel_stage] >= 5)
+
+-- Business analysis
+Add to Cart Rate = DIVIDE([Added to Cart], [Viewed Product Detail], 0)
+Checkout Start Rate = DIVIDE([Began Checkout], [Added to Cart], 0)
+Purchase Completion Rate = DIVIDE([Completed Purchase], [Began Checkout], 0)
+Browse to Purchase Rate = DIVIDE([Completed Purchase], [Viewed Product Listing], 0)
